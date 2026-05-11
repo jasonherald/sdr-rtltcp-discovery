@@ -1,0 +1,55 @@
+[package]
+name = "sdr-rtltcp-discovery"
+version = "0.1.0"
+description = "mDNS/DNS-SD discovery for rtl_tcp servers — announce and browse the _rtl_tcp._tcp.local. service. Pure-Rust (mdns-sd), no Avahi/Bonjour, no async runtime."
+edition = "2024"
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/jasonherald/sdr-rtltcp-discovery"
+homepage = "https://github.com/jasonherald/sdr-rtltcp-discovery"
+documentation = "https://docs.rs/sdr-rtltcp-discovery"
+readme = "README.md"
+keywords = ["sdr", "rtl-sdr", "rtl-tcp", "mdns", "dns-sd"]
+categories = ["network-programming", "hardware-support"]
+
+# Files intentionally kept out of the published artifact: CI / dev-tool
+# config, the rust-toolchain pin (consumers should pick their own), and
+# the in-tree changelog (still useful in the GitHub repo, but not
+# needed to compile).
+exclude = [
+    "/.github",
+    "/.gitignore",
+    "/deny.toml",
+    "/rust-toolchain.toml",
+]
+
+[dependencies]
+# Pure-Rust mDNS-SD — no Avahi/Bonjour system dep, no async runtime.
+mdns-sd = "0.19"
+thiserror = "2"
+tracing = "0.1"
+# `libc::gethostname` for portable hostname lookup across Unix flavors
+# (Linux, macOS, BSD). On non-Unix targets the `local_hostname` helper
+# is a `"localhost"` stub, so `libc` is still listed unconditionally —
+# it's a tiny bindings-only crate with no C build step.
+libc = "0.2"
+
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+# Allow common patterns pedantic flags unnecessarily.
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+# Flag unwrap/panic in library code.
+unwrap_used = "warn"
+panic = "warn"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
